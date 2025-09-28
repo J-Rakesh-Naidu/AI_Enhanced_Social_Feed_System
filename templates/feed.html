@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container" data-user-id="{{ session.get('user_id') or '' }}">
+    <div class="sidebar">
+        <div class="user-info">
+            <h3>Welcome!</h3>
+            <div class="follow-section">
+                <input type="text" id="follow-username" placeholder="Username to follow" />
+                <button onclick="followUser()">Follow</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="post-form">
+            <textarea id="post-content" placeholder="What's on your mind?" rows="3"></textarea>
+            <div id="post-warning" class="warning" style="color: red; margin-top: 0.25rem; display: none;"></div>
+            <button onclick="createPost()">Post</button>
+        </div>
+
+        <div class="feed" id="feed">
+            <!-- Posts will be loaded here -->
+        </div>
+
+        <button id="load-more" onclick="loadMorePosts()" style="display: none;">Load More</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let currentLimit = 10;
+    document.addEventListener('DOMContentLoaded', function() {
+        const container = document.querySelector('.container');
+        const userIdStr = container.getAttribute('data-user-id');
+        const currentUserId = userIdStr ? parseInt(userIdStr) : null;
+
+        if (currentUserId !== null) {
+            setCurrentUserId(currentUserId);
+            loadFeed();
+        } else {
+            console.error('User not logged in');
+            window.location.href = '/login';
+        }
+    });
+</script>
+{% endblock %}
+
